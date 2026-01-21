@@ -285,6 +285,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function goBackToWelcome() {
+    const welcome = document.getElementById('welcome-screen');
+    const auth = document.getElementById('auth-screen');
+    const main = document.getElementById('main-content');
+    const stake = document.getElementById('stake-screen');
+    const gameScreen = document.getElementById('game-screen');
+
+    if (welcome) welcome.style.display = 'block';
+    if (auth) auth.style.display = 'none';
+    if (main) main.style.display = 'none';
+    if (stake) {
+        stake.style.display = 'none';
+        stake.classList.remove('active');
+    }
+    if (gameScreen) {
+        gameScreen.style.display = 'none';
+        gameScreen.classList.remove('active');
+    }
+}
+
+function goBackToStake() {
+    const main = document.getElementById('main-content');
+    const stake = document.getElementById('stake-screen');
+    const gameScreen = document.getElementById('game-screen');
+
+    if (main) main.style.display = 'block';
+    if (stake) {
+        stake.style.display = 'block';
+        stake.classList.add('active');
+    }
+    if (gameScreen) {
+        gameScreen.style.display = 'none';
+        gameScreen.classList.remove('active');
+    }
+}
+
 function initWebSocket() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     socket = new WebSocket(`${protocol}//${window.location.host}`);

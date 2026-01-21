@@ -20,6 +20,7 @@
         </div>
 
         <div id="auth-screen" class="auth-screen" style="display: none;">
+            <button class="back-btn-overlay" onclick="goBackToWelcome()">←</button>
             <div class="auth-box">
                 <h1 class="auth-logo">FIDEL BINGO</h1>
                 <div id="login-form">
@@ -47,6 +48,7 @@
 
         <div id="main-content">
             <div id="stake-screen" class="stake-screen active" style="display: block;">
+                <button class="back-btn-overlay" onclick="goBackToWelcome()">←</button>
                 <div class="selection-header">
                     <div class="selection-title">የመጫወቻ ክፍል ይምረጡ</div>
                     <div class="user-profile"><span id="stake-username">---</span></div>
@@ -56,6 +58,7 @@
             </div>
 
             <div id="game-screen" class="game-screen" style="display: none; background: #0c111d; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; z-index: 999999; flex-direction: column; overflow-y: auto; visibility: visible; opacity: 1;">
+                <button class="back-btn-overlay" onclick="goBackToStake()">←</button>
                 <div class="game-header-stats" style="display: flex; justify-content: space-between; padding: 10px; gap: 10px; background: #1e2533; border-bottom: 1px solid #374151;">
                     <div class="stat-box-dark" style="flex: 1; padding: 10px; background: #111827; border-radius: 8px; text-align: center; font-weight: bold; border: 1px solid #374151; color: white;">BET: <span id="bet-amount">0</span> ETB</div>
                     <div class="stat-box-dark" style="flex: 1; padding: 10px; background: #111827; border-radius: 8px; text-align: center; font-weight: bold; border: 1px solid #374151; color: white;">PLAYERS: <span id="players">0</span></div>
