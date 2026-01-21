@@ -189,14 +189,6 @@ function selectCard(cardNumber) {
 
     // Preview the selected card layout immediately
     renderCardPreview(cardNumber);
-
-    if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({
-            type: 'SELECT_CARD',
-            cardNumber: cardNumber,
-            token: localStorage.getItem('token')
-        }));
-    }
 }
 
 function renderCardPreview(cardNumber) {
@@ -209,8 +201,6 @@ function renderCardPreview(cardNumber) {
     fetch('cards.json')
         .then(res => res.json())
         .then(cards => {
-            // cards is an array of objects like { id: 1, data: { B: [...], ... } }
-            // Let's find the card with the matching id
             const cardObj = cards.find(c => c.id === cardNumber);
             
             if (!cardObj || !cardObj.data) {
@@ -219,8 +209,6 @@ function renderCardPreview(cardNumber) {
             }
 
             const data = cardObj.data;
-            // Bingo cards are usually read column by column but rendered row by row
-            // The data has B, I, N, G, O columns (each 5 numbers)
             const rows = [];
             for (let i = 0; i < 5; i++) {
                 rows.push(data.B[i]);
@@ -231,13 +219,17 @@ function renderCardPreview(cardNumber) {
             }
 
             bingoBoard.innerHTML = '';
-            bingoBoard.style.display = 'grid';
-            bingoBoard.style.gridTemplateColumns = 'repeat(5, 1fr)';
-            bingoBoard.style.gap = '5px';
-            bingoBoard.style.padding = '10px';
-            bingoBoard.style.background = '#1e2533';
-            bingoBoard.style.borderRadius = '12px';
-            bingoBoard.style.border = '2px solid #374151';
+            
+            const gridContainer = document.createElement('div');
+            gridContainer.style.display = 'grid';
+            gridContainer.style.gridTemplateColumns = 'repeat(5, 1fr)';
+            gridContainer.style.gap = '5px';
+            gridContainer.style.padding = '10px';
+            gridContainer.style.background = '#1e2533';
+            gridContainer.style.borderRadius = '12px';
+            gridContainer.style.border = '2px solid #374151';
+            gridContainer.style.width = '100%';
+            gridContainer.style.boxSizing = 'border-box';
 
             rows.forEach(num => {
                 const cell = document.createElement('div');
@@ -253,8 +245,56 @@ function renderCardPreview(cardNumber) {
                 cell.style.fontSize = '1.2rem';
                 cell.style.borderRadius = '8px';
                 cell.style.border = '1px solid #374151';
-                bingoBoard.appendChild(cell);
+                gridContainer.appendChild(cell);
             });
+
+            bingoBoard.appendChild(gridContainer);
+
+            // Add Confirm and Reject buttons
+            const actionContainer = document.createElement('div');
+            actionContainer.style.display = 'flex';
+            actionContainer.style.gap = '10px';
+            actionContainer.style.marginTop = '15px';
+            actionContainer.style.width = '100%';
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerText = 'Confirm (ቀጥል)';
+            confirmBtn.style.flex = '1';
+            confirmBtn.style.padding = '12px';
+            confirmBtn.style.background = '#22c55e';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.borderRadius = '8px';
+            confirmBtn.style.fontWeight = 'bold';
+            confirmBtn.style.cursor = 'pointer';
+            confirmBtn.onclick = () => {
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({
+                        type: 'SELECT_CARD',
+                        cardNumber: cardNumber,
+                        token: localStorage.getItem('token')
+                    }));
+                }
+                actionContainer.style.display = 'none';
+            };
+
+            const rejectBtn = document.createElement('button');
+            rejectBtn.innerText = 'Reject (ቀይር)';
+            rejectBtn.style.flex = '1';
+            rejectBtn.style.padding = '12px';
+            rejectBtn.style.background = '#ef4444';
+            rejectBtn.style.color = 'white';
+            rejectBtn.style.border = 'none';
+            rejectBtn.style.borderRadius = '8px';
+            rejectBtn.style.fontWeight = 'bold';
+            rejectBtn.style.cursor = 'pointer';
+            rejectBtn.onclick = () => {
+                initGameGrid(); 
+            };
+
+            actionContainer.appendChild(confirmBtn);
+            actionContainer.appendChild(rejectBtn);
+            bingoBoard.appendChild(actionContainer);
         })
         .catch(err => {
             console.error("Error loading card preview:", err);
