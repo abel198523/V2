@@ -33,13 +33,11 @@ A web-based Bingo game application with real-time gameplay using WebSockets.
 - `POST /api/login` - User authentication with phone and password
 
 ## User Preferences
-- **Deployment Compatibility**: Always ensure the project remains compatible with Render.com deployment standards (environment variable usage, port binding via `process.env.PORT`, and standard build/start commands).
+- Uses Replit PostgreSQL database (Neon-backed)
+- Server runs on port 5000
 
-## Deployment (Render.com)
-- **Environment Variables**: Ensure `DATABASE_URL` (PostgreSQL), `SESSION_SECRET`, and `JWT_SECRET` are configured in Render.
-- **Build Command**: `npm install`
-- **Start Command**: `node server.js`
-- **Port**: Render automatically detects the port, but the app is configured to listen on `process.env.PORT || 5000`.
-- **Health Check**: The root path `/` can be used for health checks.
-- **Database**: Uses an external PostgreSQL database (configured via `DATABASE_URL`).
-- **WebSockets**: Ensure "Web Services" is selected on Render to support WebSocket connections.
+## Deployment (Replit)
+- **Type**: VM (for WebSocket support)
+- **Run Command**: `node server.js`
+- **Database**: Replit built-in PostgreSQL (DATABASE_URL environment variable)
+- **WebSockets**: Supported via VM deployment
