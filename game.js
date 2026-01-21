@@ -209,10 +209,25 @@ function renderCardPreview(cardNumber) {
     fetch('cards.json')
         .then(res => res.json())
         .then(cards => {
-            const cardData = cards[cardNumber];
-            if (!cardData) {
+            // cards is an array of objects like { id: 1, data: { B: [...], ... } }
+            // Let's find the card with the matching id
+            const cardObj = cards.find(c => c.id === cardNumber);
+            
+            if (!cardObj || !cardObj.data) {
                 bingoBoard.innerHTML = '<div style="text-align:center; color:#ef4444; margin:10px;">ካርዱ አልተገኘም</div>';
                 return;
+            }
+
+            const data = cardObj.data;
+            // Bingo cards are usually read column by column but rendered row by row
+            // The data has B, I, N, G, O columns (each 5 numbers)
+            const rows = [];
+            for (let i = 0; i < 5; i++) {
+                rows.push(data.B[i]);
+                rows.push(data.I[i]);
+                rows.push(data.N[i]);
+                rows.push(data.G[i]);
+                rows.push(data.O[i]);
             }
 
             bingoBoard.innerHTML = '';
@@ -224,15 +239,15 @@ function renderCardPreview(cardNumber) {
             bingoBoard.style.borderRadius = '12px';
             bingoBoard.style.border = '2px solid #374151';
 
-            cardData.forEach(num => {
+            rows.forEach(num => {
                 const cell = document.createElement('div');
                 cell.className = 'bingo-cell';
-                cell.innerText = num === 0 ? 'FREE' : num;
+                cell.innerText = num === "FREE" ? 'FREE' : num;
                 cell.style.aspectRatio = '1';
                 cell.style.display = 'flex';
                 cell.style.alignItems = 'center';
                 cell.style.justifyContent = 'center';
-                cell.style.background = num === 0 ? '#3b82f6' : '#111827';
+                cell.style.background = num === "FREE" ? '#3b82f6' : '#111827';
                 cell.style.color = 'white';
                 cell.style.fontWeight = '900';
                 cell.style.fontSize = '1.2rem';
