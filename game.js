@@ -133,6 +133,18 @@ function initGameGrid() {
     masterGrid.style.padding = '15px';
     masterGrid.style.width = '100%';
     masterGrid.style.boxSizing = 'border-box';
+    masterGrid.style.position = 'relative'; // Added for back button positioning
+    masterGrid.style.paddingTop = '60px'; // Space for back button
+
+    // Add back button to selection grid
+    const backBtn = document.createElement('button');
+    backBtn.className = 'back-btn-overlay';
+    backBtn.innerText = '←';
+    backBtn.onclick = (e) => {
+        e.preventDefault();
+        goBackToStake();
+    };
+    masterGrid.appendChild(backBtn);
 
     console.log("Initializing card selection grid (1-100)");
 
