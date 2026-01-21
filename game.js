@@ -175,6 +175,9 @@ function selectCard(cardNumber) {
     if (masterGrid) masterGrid.style.display = 'none';
     if (instruction) instruction.style.display = 'none';
 
+    // Preview the selected card layout immediately
+    renderCardPreview(cardNumber);
+
     if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({
             type: 'SELECT_CARD',
@@ -182,6 +185,54 @@ function selectCard(cardNumber) {
             token: localStorage.getItem('token')
         }));
     }
+}
+
+function renderCardPreview(cardNumber) {
+    const bingoBoard = document.getElementById('bingo-board');
+    if (!bingoBoard) return;
+
+    // Show loading or clear existing
+    bingoBoard.innerHTML = '<div style="text-align:center; color:#3b82f6; margin:10px; font-weight: bold;">ካርዱ እየተዘጋጀ ነው...</div>';
+
+    fetch('cards.json')
+        .then(res => res.json())
+        .then(cards => {
+            const cardData = cards[cardNumber];
+            if (!cardData) {
+                bingoBoard.innerHTML = '<div style="text-align:center; color:#ef4444; margin:10px;">ካርዱ አልተገኘም</div>';
+                return;
+            }
+
+            bingoBoard.innerHTML = '';
+            bingoBoard.style.display = 'grid';
+            bingoBoard.style.gridTemplateColumns = 'repeat(5, 1fr)';
+            bingoBoard.style.gap = '5px';
+            bingoBoard.style.padding = '10px';
+            bingoBoard.style.background = '#1e2533';
+            bingoBoard.style.borderRadius = '12px';
+            bingoBoard.style.border = '2px solid #374151';
+
+            cardData.forEach(num => {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                cell.innerText = num === 0 ? 'FREE' : num;
+                cell.style.aspectRatio = '1';
+                cell.style.display = 'flex';
+                cell.style.alignItems = 'center';
+                cell.style.justifyContent = 'center';
+                cell.style.background = num === 0 ? '#3b82f6' : '#111827';
+                cell.style.color = 'white';
+                cell.style.fontWeight = '900';
+                cell.style.fontSize = '1.2rem';
+                cell.style.borderRadius = '8px';
+                cell.style.border = '1px solid #374151';
+                bingoBoard.appendChild(cell);
+            });
+        })
+        .catch(err => {
+            console.error("Error loading card preview:", err);
+            bingoBoard.innerHTML = '<div style="text-align:center; color:#ef4444; margin:10px;">የካርድ ፕሪቪው ማሳየት አልተቻለም</div>';
+        });
 }
 
 // 4. ገጹ ሲከፈት በቅድሚያ የሚሰሩ ስራዎች
